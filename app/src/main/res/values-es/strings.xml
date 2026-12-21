@@ -58,7 +58,7 @@
     <string name="settings_cache">Caché de releases</string>
     <string name="cache_cleared">Caché limpiada</string>
     <string name="settings_about">Origen y licencia</string>
-    <string name="settings_about_body">Turnip Downloader v0.5.2 · Java 17 puro sin código nativo ni AndroidX. Extraído de Peanuts Native bajo licencia GPL-3.0-or-later. Solo enlaza y verifica archivos .zip públicos.</string>
+    <string name="settings_about_body">Turnip Downloader v0.5.3 · Java 17 puro sin código nativo ni AndroidX. Extraído de Peanuts Native bajo licencia GPL-3.0-or-later. Solo enlaza y verifica archivos .zip públicos.</string>
     <string name="footer_disclaimer">Cada archivo pertenece a su repositorio de origen y conserva su propia licencia. Esta app no empaqueta ni carga drivers.</string>
 
     <plurals name="files_count">

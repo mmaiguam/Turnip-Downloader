@@ -4,10 +4,12 @@ Historial breve de versiones de Turnip Downloader. Las notas detalladas de cada
 release vivieron en `RELEASE_NOTES_v<versión>.md` hasta v0.5.2; desde esta
 limpieza quedan consolidadas aquí.
 
-## Unreleased
+## 0.5.3
 - Fondo de la tarjeta GPU optimizado: `gpu_card_bg` pasa de JPG 1376×768
   (815 KB) a WebP 1000×360 (crop central, ~39 KB) con el mismo aspecto.
-  El APK vuelve a ~120 KB.
+  El APK baja de ~905 KB a ~129 KB.
+- Assets de la release con nombre propio: `turnip-downloader-v0.5.3.apk`
+  en lugar de `app-release.apk` (también en las releases futuras).
 
 ## 0.5.2
 - Tarjeta de GPU compacta: altura fija de 114dp y cuerpo centrado en vertical,
