@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -181,7 +180,7 @@ public final class MainActivity extends Activity {
     }
 
     private void renderSourcesTab() {
-        // Header like docs/screenshots/01: app icon + title left, "v"+versionName right
+        // Header like docs/screenshots/01: app icon + title left, no version text
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -201,20 +200,22 @@ public final class MainActivity extends Activity {
         titleLp.setMargins(Ui.dp(this, 10), 0, 0, 0);
         homeTitle.setLayoutParams(titleLp);
         header.addView(homeTitle);
-        TextView version = Ui.text(this, "v" + versionName(), 12.5f, Ui.SUB);
-        version.setTypeface(Typeface.MONOSPACE);
-        header.addView(version);
         content.addView(header);
 
-        // GPU card with subtle circuit artwork fading in from the right (docs/screenshots/01)
+        // GPU card: real circuit photo under a left-to-right gradient (docs/screenshots/01)
+        boolean lightTheme = Ui.IS_LIGHT;
+        boolean classicTheme = Prefs.THEME_CLASSIC.equals(Prefs.theme(this));
+        int gpuFill = lightTheme ? 0xFFE5F2EA : classicTheme ? Ui.ACCENT_SOFT : 0xFF0B1711;
+        int gpuStroke = lightTheme ? 0xFFC2DEC9 : classicTheme ? Ui.ACCENT_STROKE : 0xFF1E3B2A;
         FrameLayout gpuCard = new FrameLayout(this);
-        gpuCard.setBackground(Ui.cardBackground(this, false, Ui.ACCENT_SOFT, Ui.ACCENT_STROKE));
+        gpuCard.setBackground(Ui.cardBackground(this, false, gpuFill, gpuStroke));
         gpuCard.setLayoutParams(Ui.margins(this, 14));
         gpuCard.setClipToOutline(true);
 
         ImageView circuit = new ImageView(this);
-        circuit.setImageResource(R.drawable.gpu_circuit);
+        circuit.setImageResource(R.drawable.gpu_card_bg);
         circuit.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        circuit.setAlpha(lightTheme ? 0.14f : 0.30f);
         circuit.setLayoutParams(new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         gpuCard.addView(circuit);
@@ -495,21 +496,18 @@ public final class MainActivity extends Activity {
         return sha.length() > 16 ? sha.substring(0, 16) + "\u2026" : sha;
     }
 
-    private String versionName() {
-        try {
-            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-            return v == null ? "" : v;
-        } catch (PackageManager.NameNotFoundException e) {
-            return "";
-        }
-    }
-
-    /** Dark-to-transparent wash over the GPU card circuits, opaque on the left where the text sits. */
+    /** Left-to-right wash over the GPU card photo: text stays sharp on the left, chip peeks through on the right. */
     private GradientDrawable circuitGradient() {
-        int rgb = Ui.ACCENT_SOFT & 0x00FFFFFF;
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[] {(200 << 24) | rgb, (110 << 24) | rgb, rgb & 0x00000000});
-        return g;
+        int[] colors;
+        if (Ui.IS_LIGHT) {
+            colors = new int[] {0xF0E5F2EA, 0xD8E5F2EA, 0x8CE5F2EA};
+        } else if (Prefs.THEME_CLASSIC.equals(Prefs.theme(this))) {
+            int rgb = Ui.ACCENT_SOFT & 0x00FFFFFF;
+            colors = new int[] {(0xF0 << 24) | rgb, (0xD8 << 24) | rgb, (0x8C << 24) | rgb};
+        } else {
+            colors = new int[] {0xF009150F, 0xD80B1711, 0x8C0B1711};
+        }
+        return new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, colors);
     }
 
     private void refreshDownloads() {
