@@ -1,14 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Down arrow into a tray: the whole app in one glyph. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4ADE80"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M34,26 L74,26 C78.4,26 82,29.6 82,34 L82,74 C82,78.4 78.4,82 74,82 L34,82 C29.6,82 26,78.4 26,74 L26,34 C26,29.6 29.6,26 34,26 Z" />
+
+    <path
+        android:strokeColor="#86EFAC"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M42,19 L42,24 M54,19 L54,24 M66,19 L66,24 M42,84 L42,89 M54,84 L54,89 M66,84 L66,89" />
+
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M45,16 L63,16 L63,50 L76,50 L54,78 L32,50 L45,50 Z" />
+        android:pathData="M50,36 L58,36 L58,54 L66,54 L54,67 L42,54 L50,54 Z" />
+
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M22,84 L86,84 L86,96 L22,96 Z" />
+        android:fillColor="#86EFAC"
+        android:pathData="M38,71 L70,71 C71.1,71 72,71.9 72,73 C72,74.1 71.1,75 70,75 L38,75 C36.9,75 36,74.1 36,73 C36,71.9 36.9,71 38,71 Z" />
 </vector>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Turnip Downloader</string>
+    <string name="home_title">Drivers Vulkan</string>
+    <string name="gpu_section">Tu dispositivo</string>
+    <string name="gpu_detecting">Detectando GPU…</string>
+    <string name="gpu_unknown">GPU no reportada por OpenGL ES</string>
+    <string name="gpu_match_hint">Busca paquetes %1$s</string>
+    <string name="home_intro">Descarga drivers personalizados (Turnip, Qualcomm y PanVK) y guárdalos en Download/TurnipDownloader/, listos para tu emulador.</string>
+    <string name="search_hint">Buscar fuente o driver…</string>
+    <string name="search_empty">Ninguna fuente coincide con tu búsqueda.</string>
+    <string name="sources_section">Fuentes públicas</string>
+    <string name="sources_hint">Toca un repositorio para consultar sus releases. Nada se descarga automáticamente.</string>
+    <string name="filter_all">Todas</string>
+    <string name="filter_turnip">Turnip</string>
+    <string name="filter_qualcomm">Qualcomm</string>
+    <string name="filter_panvk">PanVK</string>
+    <string name="action_back">Fuentes</string>
+    <string name="action_download">Descargar</string>
+    <string name="action_notes">Notas</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="loading_releases">Cargando releases…</string>
+    <string name="downloading_progress">Descargando… %1$s</string>
+    <string name="compatible_label">Compatible con %1$s</string>
+    <string name="incompatible_label">No diseñado para tu %1$s</string>
+    <string name="incompatible_title">¿Descargar %1$s?</string>
+    <string name="incompatible_body">Este paquete es para %1$s, pero tu dispositivo usa %2$s. Puede no funcionar correctamente.</string>
+    <string name="download_wait">Espera a que termine la descarga actual</string>
+    <string name="download_saved">Guardado en Download/TurnipDownloader/%1$s</string>
+    <string name="download_failed">Error al descargar: %1$s</string>
+    <string name="empty_releases">Esta fuente no contiene archivos .zip de drivers en sus releases.</string>
+    <string name="footer_disclaimer">Cada archivo pertenece a su repositorio de origen y conserva su propia licencia. Esta app no empaqueta ni carga drivers.</string>
+</resources>

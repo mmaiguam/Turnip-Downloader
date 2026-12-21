@@ -1,4 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Turnip Downloader</string>
+    <string name="home_title">Vulkan Drivers</string>
+    <string name="gpu_section">This device</string>
+    <string name="gpu_detecting">Detecting GPU…</string>
+    <string name="gpu_unknown">GPU not reported by OpenGL ES</string>
+    <string name="gpu_match_hint">Look for %1$s builds</string>
+    <string name="home_intro">Download custom drivers (Turnip, Qualcomm, and PanVK) straight to Download/TurnipDownloader/, ready for your emulator picker.</string>
+    <string name="search_hint">Search source or driver…</string>
+    <string name="search_empty">No sources match your search.</string>
+    <string name="sources_section">Public sources</string>
+    <string name="sources_hint">Open a repository to load its releases. Nothing downloads until you tap a file.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_turnip">Turnip</string>
+    <string name="filter_qualcomm">Qualcomm</string>
+    <string name="filter_panvk">PanVK</string>
+    <string name="action_back">Sources</string>
+    <string name="action_download">Download</string>
+    <string name="action_notes">Notes</string>
+    <string name="action_retry">Try again</string>
+    <string name="loading_releases">Loading releases…</string>
+    <string name="downloading_progress">Downloading… %1$s</string>
+    <string name="compatible_label">Compatible with %1$s</string>
+    <string name="incompatible_label">Not made for your %1$s</string>
+    <string name="incompatible_title">Download %1$s?</string>
+    <string name="incompatible_body">This package targets %1$s, but your device uses %2$s. It may not work correctly.</string>
+    <string name="download_wait">Wait for the current download to finish</string>
+    <string name="download_saved">Saved to Download/TurnipDownloader/%1$s</string>
+    <string name="download_failed">Download failed: %1$s</string>
+    <string name="empty_releases">This source has no driver zips in its releases.</string>
+    <string name="footer_disclaimer">Every archive is published by its upstream repository under its own license. This app never bundles or loads drivers.</string>
 </resources>
