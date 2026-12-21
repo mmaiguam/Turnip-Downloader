@@ -56,7 +56,7 @@
     <string name="settings_cache">Release cache</string>
     <string name="cache_cleared">Cache cleared</string>
     <string name="settings_about">Origin &amp; license</string>
-    <string name="settings_about_body">Turnip Downloader v0.4.1 · Pure Java 17, no native code or AndroidX. Extracted from Peanuts Native under GPL-3.0-or-later. Links and validates public .zip releases only.</string>
+    <string name="settings_about_body">Turnip Downloader v0.4.2 · Pure Java 17, no native code or AndroidX. Extracted from Peanuts Native under GPL-3.0-or-later. Links and validates public .zip releases only.</string>
     <string name="footer_disclaimer">Every archive is published by its upstream repository under its own license. This app never bundles or loads drivers.</string>
 
     <plurals name="files_count">

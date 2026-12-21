@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -187,8 +188,6 @@ public final class SourceActivity extends Activity {
         card.setPadding(px, py, px, py);
         card.setLayoutParams(Ui.margins(this, 14));
 
-        boolean single = r.assets.size() == 1;
-        GitHubReleases.Asset only = single ? r.assets.get(0) : null;
         String notes = r.notes == null ? "" : r.notes.trim();
         String key = r.title + "@" + r.date;
 
@@ -204,52 +203,50 @@ public final class SourceActivity extends Activity {
             notesView = null;
         }
 
-        // Full-width title & metadata (no squeeze from buttons)
-        card.addView(Ui.title(this, r.title, 16.5f));
+        // Header like docs/screenshots/02 on GitHub: title left, Notes on the same row
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = Ui.title(this, r.title, 16.5f);
+        title.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        header.addView(title);
+        if (notesView != null) header.addView(notesToggle(key, notesView));
+        card.addView(header);
 
-        String sub;
-        if (single) {
-            String words = DriverMatch.words(only.gpus);
-            sub = Dates.shortDay(r.date) + " · " + mb(only.size) + (words.isEmpty() ? "" : " · " + words);
-        } else {
-            String filesLabel = getResources().getQuantityString(R.plurals.files_count, r.assets.size(), r.assets.size());
-            sub = Dates.shortDay(r.date) + " · " + filesLabel;
-        }
-        TextView subView = Ui.text(this, sub, 12.5f, Ui.SUB);
+        String filesLabel = getResources().getQuantityString(
+                R.plurals.files_count, r.assets.size(), r.assets.size());
+        TextView subView = Ui.text(this, Dates.shortDay(r.date) + " · " + filesLabel, 12.5f, Ui.SUB);
         subView.setLayoutParams(Ui.margins(this, 4));
         card.addView(subView);
 
-        if (single) {
-            card.addView(gpuVerdict(only));
-            // Clean right-aligned action row below metadata
-            LinearLayout actions = new LinearLayout(this);
-            actions.setOrientation(LinearLayout.HORIZONTAL);
-            actions.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-            actions.setLayoutParams(Ui.margins(this, 12));
-            if (notesView != null) actions.addView(notesToggle(key, notesView));
-            actions.addView(downloadButton(only));
-            card.addView(actions);
-        } else if (notesView != null) {
-            LinearLayout notesRow = new LinearLayout(this);
-            notesRow.setOrientation(LinearLayout.HORIZONTAL);
-            notesRow.setGravity(Gravity.END);
-            notesRow.setLayoutParams(Ui.margins(this, 8));
-            notesRow.addView(notesToggle(key, notesView));
-            card.addView(notesRow);
-        }
-
         if (notesView != null) card.addView(notesView);
 
-        if (!single) {
-            for (GitHubReleases.Asset a : r.assets) card.addView(assetBlock(a));
+        // Divider + one identical block per asset (single-asset releases included)
+        if (!r.assets.isEmpty()) {
+            card.addView(divider(12));
+            for (int i = 0; i < r.assets.size(); i++) {
+                if (i > 0) card.addView(divider(14));
+                card.addView(assetBlock(r.assets.get(i)));
+            }
         }
         return card;
+    }
+
+    private View divider(int topDp) {
+        View v = new View(this);
+        v.setBackgroundColor(Ui.STROKE);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(this, 1)));
+        lp.setMargins(0, Ui.dp(this, topDp), 0, 0);
+        v.setLayoutParams(lp);
+        return v;
     }
 
     private TextView notesToggle(String key, TextView notesView) {
         TextView toggle = Ui.text(this, getString(R.string.action_notes), 13.5f, Ui.ACCENT);
         toggle.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        toggle.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+        toggle.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), 0, Ui.dp(this, 8));
         toggle.setOnClickListener(v -> {
             if (openNotes.remove(key)) notesView.setVisibility(TextView.GONE);
             else { openNotes.add(key); notesView.setVisibility(TextView.VISIBLE); }
@@ -260,34 +257,34 @@ public final class SourceActivity extends Activity {
     private LinearLayout assetBlock(GitHubReleases.Asset a) {
         LinearLayout block = new LinearLayout(this);
         block.setOrientation(LinearLayout.VERTICAL);
-        block.setBackground(Ui.badgeBackground(this, Ui.SURFACE_ALT, Ui.STROKE));
-        int p = Ui.dp(this, 12);
-        block.setPadding(p, p, p, p);
-        block.setLayoutParams(Ui.margins(this, 10));
+        block.setLayoutParams(Ui.margins(this, 12));
+
+        // Name/size on the left, Download on the right (docs/screenshots/02)
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setLayoutParams(Ui.weighted());
 
         TextView name = Ui.title(this, a.name, 13f);
         name.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-        block.addView(name);
+        left.addView(name);
 
         String words = DriverMatch.words(a.gpus);
         TextView size = Ui.text(this, mb(a.size) + (words.isEmpty() ? "" : " · " + words), 12f, Ui.SUB);
         size.setLayoutParams(Ui.margins(this, 3));
-        block.addView(size);
+        left.addView(size);
 
-        LinearLayout bottomRow = new LinearLayout(this);
-        bottomRow.setOrientation(LinearLayout.HORIZONTAL);
-        bottomRow.setGravity(Gravity.CENTER_VERTICAL);
-        bottomRow.setLayoutParams(Ui.margins(this, 8));
+        row.addView(left);
+        row.addView(downloadButton(a));
+        block.addView(row);
 
-        TextView verdict = gpuVerdict(a);
-        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        verdict.setLayoutParams(vlp);
-        bottomRow.addView(verdict);
-
-        bottomRow.addView(downloadButton(a));
-        block.addView(bottomRow);
+        // Verdict on its own full-width line below, like the GitHub capture
+        block.addView(gpuVerdict(a));
         return block;
     }
 
@@ -296,11 +293,11 @@ public final class SourceActivity extends Activity {
         String gpuName = GpuProbe.name();
         TextView t;
         if (bad) {
-            t = Ui.text(this, getString(R.string.incompatible_label, gpuName == null ? "GPU" : gpuName), 12, Ui.WARN);
+            t = Ui.text(this, "\u25B2 " + getString(R.string.incompatible_label, gpuName == null ? "GPU" : gpuName), 12, Ui.WARN);
             t.setBackground(Ui.badgeBackground(this, Ui.WARN_BG, Ui.WARN_STROKE));
             t.setPadding(Ui.dp(this, 8), Ui.dp(this, 3), Ui.dp(this, 8), Ui.dp(this, 3));
         } else {
-            t = Ui.text(this, getString(R.string.compatible_label, gpuName == null ? "GPU" : gpuName), 12, Ui.ACCENT);
+            t = Ui.text(this, "\u2713 " + getString(R.string.compatible_label, gpuName == null ? "GPU" : gpuName), 12, Ui.ACCENT);
         }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
