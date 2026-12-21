@@ -30,7 +30,6 @@ final class GitHubReleases {
         final String name, url;
         final long size;
         TreeSet<String> gpus = new TreeSet<>();
-
         Asset(String name, String url, long size) { this.name = name; this.url = url; this.size = size; }
     }
 
@@ -38,7 +37,6 @@ final class GitHubReleases {
         final String title, date, notes;
         final boolean prerelease;
         final List<Asset> assets = new ArrayList<>();
-
         Release(String title, String date, String notes, boolean prerelease) {
             this.title = title; this.date = date; this.notes = notes; this.prerelease = prerelease;
         }
@@ -58,6 +56,20 @@ final class GitHubReleases {
     static synchronized void putCached(String repo, List<Release> releases) {
         CACHE_AT.put(repo, new long[] {System.currentTimeMillis()});
         CACHE.put(repo, releases);
+    }
+
+    static synchronized int cacheCount() {
+        long now = System.currentTimeMillis();
+        int count = 0;
+        for (long[] at : CACHE_AT.values()) {
+            if (at != null && now - at[0] <= CACHE_MS) count++;
+        }
+        return count;
+    }
+
+    static synchronized void clearCache() {
+        CACHE_AT.clear();
+        CACHE.clear();
     }
 
     /** A repository's releases with .zip files, newest first (GitHub's order). */
