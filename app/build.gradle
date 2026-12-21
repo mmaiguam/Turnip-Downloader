@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.turnipdownloader'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.turnipdownloader'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    // Release signing only when the CI secrets provide a keystore (see .github/workflows/build.yml).
+    // Without them the release APK is unsigned and the workflow uploads it as a plain artifact instead.
+    signingConfigs {
+        if (System.getenv('KEYSTORE_FILE') && new File(System.getenv('KEYSTORE_FILE')).isFile()) {
+            release {
+                storeFile file(System.getenv('KEYSTORE_FILE'))
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (System.getenv('KEYSTORE_FILE') && new File(System.getenv('KEYSTORE_FILE')).isFile()) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    // Real org.json for JVM unit tests (the framework copy is a stub off-device).
+    testImplementation 'org.json:json:20240303'
+}

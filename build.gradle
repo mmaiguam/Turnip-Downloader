@@ -1,0 +1,5 @@
+// Turnip Downloader: standalone driver-zip downloader ported from Peanuts Native
+// (GPL-3.0, see NOTICE.md). The Android Gradle Plugin version matches Peanuts Native's.
+plugins {
+    id 'com.android.application' version '8.13.2' apply false
+}
