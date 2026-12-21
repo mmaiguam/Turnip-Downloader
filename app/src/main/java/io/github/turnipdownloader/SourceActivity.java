@@ -2,20 +2,29 @@ package io.github.turnipdownloader;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
-/** One source's releases page: its driver zips, which GPU each is for, one tap to download. */
+/**
+ * One source's releases page, laid out as Peanuts Native's driver page: one dark card per
+ * release, its date (and file count, or its single file's size and GPU), a gold "Notes"
+ * toggle, and a pill button per file: gold when the file is made for this phone's GPU (or
+ * names none), muted dark with an orange "Not made for this phone's …" line when it is not.
+ */
 public final class SourceActivity extends Activity {
 
     static final String EXTRA_REPO = "repo";
@@ -28,6 +37,7 @@ public final class SourceActivity extends Activity {
     private List<GitHubReleases.Release> releases;
     private String error;
     private boolean loading;
+    private final Set<String> openNotes = new HashSet<>();   // releases whose notes are showing
 
     // The download in progress, if any: its page polls these two numbers.
     private volatile long done, total;
@@ -38,7 +48,7 @@ public final class SourceActivity extends Activity {
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (!downloading) return;
-            if (bar != null) {
+            if (bar != null && barText != null) {
                 int pct = total > 0 ? (int) Math.min(1000, done * 1000 / total) : 0;
                 bar.setProgress(pct);
                 barText.setText("Downloading… " + mb(done) + (total > 0 ? " of " + mb(total) : ""));
@@ -108,21 +118,36 @@ public final class SourceActivity extends Activity {
         bar = null;
         barText = null;
 
-        // Header: back, then the source's label over its address.
+        // Header: a back key in a rounded square, the source's label over its gold address.
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back = Ui.title(this, "←", 24);
-        back.setPadding(0, 0, Ui.dp(this, 14), 0);
-        back.setClickable(true);
-        back.setOnClickListener(v -> finish());
-        head.addView(back);
+        LinearLayout backBox = new LinearLayout(this);
+        backBox.setBackground(Ui.pillBackground(this, Ui.MUTED_BG));
+        LinearLayout.LayoutParams bb = new LinearLayout.LayoutParams(Ui.dp(this, 46), Ui.dp(this, 46));
+        bb.setMargins(0, 0, Ui.dp(this, 14), 0);
+        backBox.setLayoutParams(bb);
+        backBox.setGravity(Gravity.CENTER);
+        TextView back = Ui.title(this, "←", 22);
+        backBox.addView(back);
+        backBox.setClickable(true);
+        backBox.setOnClickListener(v -> finish());
+        head.addView(backBox);
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.addView(Ui.title(this, label, 22));
-        titles.addView(Ui.text(this, "github.com/" + repo, 14, Ui.SUB));
+        titles.addView(Ui.title(this, label, 24));
+        TextView addr = Ui.text(this, "github.com/" + repo, 14, Ui.GOLD);
+        addr.setLayoutParams(Ui.margins(this, 2));
+        titles.addView(addr);
         head.addView(titles);
         root.addView(head);
+
+        String about = Sources.ABOUT.get(repo);
+        if (about != null) {
+            TextView t = Ui.text(this, about, 16, Ui.TEXT);
+            t.setLayoutParams(Ui.margins(this, 14));
+            root.addView(t);
+        }
 
         if (downloading) {
             TextView now = Ui.title(this, "Downloading", 16);
@@ -161,68 +186,129 @@ public final class SourceActivity extends Activity {
             return;
         }
 
-        String gpu = GpuProbe.name(), fam = GpuProbe.family();
-        if (gpu != null) {
-            String line = fam == null ? "This phone's GPU is " + gpu + "."
-                    : DriverMatch.MALI.equals(fam) ? "This phone's GPU is " + gpu + ". Look for PanVK builds for Mali and Immortalis."
-                    : "This phone's GPU is " + gpu + ". Look for drivers made for Adreno " + fam + ".";
-            TextView t = Ui.text(this, line, 15, Ui.SUB);
-            t.setLayoutParams(Ui.margins(this, 16));
-            root.addView(t);
-        }
-
-        String about = Sources.ABOUT.get(repo);
-        if (about != null) {
-            TextView t = Ui.text(this, about, 14, Ui.SUB);
-            t.setLayoutParams(Ui.margins(this, 8));
-            root.addView(t);
-        }
-
-        for (GitHubReleases.Release r : releases) {
-            TextView t = Ui.title(this, r.title, 18);
-            t.setLayoutParams(Ui.margins(this, 22));
-            root.addView(t);
-
-            String meta = day(r.date) + (r.prerelease ? "  ·  test build" : "");
-            if (!meta.trim().isEmpty()) {
-                TextView m = Ui.text(this, meta, 13, Ui.SUB);
-                root.addView(m);
-            }
-            String notes = r.notes == null ? "" : r.notes.trim();
-            if (!notes.isEmpty()) {
-                if (notes.length() > 600) notes = notes.substring(0, 600) + "…";
-                TextView n = Ui.text(this, notes, 13, Ui.SUB);
-                n.setLayoutParams(Ui.margins(this, 6));
-                root.addView(n);
-            }
-
-            for (GitHubReleases.Asset a : r.assets) root.addView(assetRow(a));
-        }
+        for (GitHubReleases.Release r : releases) root.addView(releaseCard(r));
     }
 
-    private LinearLayout assetRow(GitHubReleases.Asset a) {
-        String fam = GpuProbe.family();
-        String gpu = GpuProbe.name();
-        String words = DriverMatch.words(a.gpus);
-        StringBuilder line = new StringBuilder();
-        line.append(mb(a.size));
-        if (!words.isEmpty()) line.append("  ·  for ").append(words);
-        if (DriverMatch.otherGpu(a.gpus, fam)) {
-            line.append("\nNot made for this phone's ").append(gpu == null ? "GPU" : gpu).append(": it may not work.");
-        } else if (fam != null && a.gpus.contains(fam)) {
-            line.append("\nMade for your ").append(gpu).append(".");
+    /** One release: its card, with its notes and its files (a single file rides in the header). */
+    private LinearLayout releaseCard(GitHubReleases.Release r) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.cardBackground(this));
+        int padX = Ui.dp(this, 18), padY = Ui.dp(this, 14);
+        card.setPadding(padX, padY, padX, padY);
+        card.setLayoutParams(Ui.margins(this, 16));
+
+        boolean single = r.assets.size() == 1;
+        GitHubReleases.Asset only = single ? r.assets.get(0) : null;
+        String notes = r.notes == null ? "" : r.notes.trim();
+        String key = r.title + "@" + r.date;
+
+        // The notes view exists before the header row, so the gold toggle can reach it.
+        final TextView notesView;
+        if (!notes.isEmpty()) {
+            notesView = Ui.text(this, notes, 14, Ui.SUB);
+            notesView.setLayoutParams(Ui.margins(this, 10));
+            notesView.setVisibility(openNotes.contains(key) ? TextView.VISIBLE : TextView.GONE);
+        } else {
+            notesView = null;
         }
 
-        LinearLayout row = Ui.row(this, a.name, line.toString(), v -> onAssetTap(a));
-        // The compatibility line deserves its own colour; tint the subtitle view.
-        if (row.getChildCount() > 1 && row.getChildAt(1) instanceof TextView) {
-            TextView sub = (TextView) row.getChildAt(1);
-            if (DriverMatch.otherGpu(a.gpus, fam)) sub.setTextColor(Ui.WARN);
-            else if (fam != null && a.gpus.contains(fam)) sub.setTextColor(Ui.ACCENT);
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setLayoutParams(Ui.weighted());
+        left.addView(Ui.title(this, r.title, 19));
+        String sub;
+        if (single) {
+            String words = DriverMatch.words(only.gpus);
+            sub = Dates.shortDay(r.date) + ", " + mb(only.size) + (words.isEmpty() ? "" : ", for " + words) + ".";
+        } else {
+            sub = Dates.shortDay(r.date) + ", " + r.assets.size() + " files.";
         }
-        LinearLayout.LayoutParams p = Ui.margins(this, 10);
-        row.setLayoutParams(p);
+        TextView subView = Ui.text(this, sub, 14, Ui.SUB);
+        subView.setLayoutParams(Ui.margins(this, 3));
+        left.addView(subView);
+        if (single && incompatible(only)) left.addView(notMadeLine());
+        head.addView(left);
+
+        if (notesView != null) {
+            TextView toggle = Ui.text(this, "Notes", 15, Ui.GOLD);
+            toggle.setTypeface(Typeface.DEFAULT_BOLD);
+            toggle.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), 0, Ui.dp(this, 6));
+            toggle.setClickable(true);
+            toggle.setOnClickListener(v -> {
+                if (openNotes.remove(key)) notesView.setVisibility(TextView.GONE);
+                else { openNotes.add(key); notesView.setVisibility(TextView.VISIBLE); }
+            });
+            head.addView(toggle);
+        }
+        if (single) head.addView(downloadButton(only));
+        card.addView(head);
+
+        if (notesView != null) card.addView(notesView);
+
+        if (!single) {
+            for (GitHubReleases.Asset a : r.assets) card.addView(assetRow(a));
+        }
+        return card;
+    }
+
+    /** One file of a multi-file release: its name over its size and GPU, its button at the right. */
+    private LinearLayout assetRow(GitHubReleases.Asset a) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setLayoutParams(Ui.margins(this, 14));
+
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setLayoutParams(Ui.weighted());
+        left.addView(Ui.title(this, a.name, 17));
+        String words = DriverMatch.words(a.gpus);
+        TextView size = Ui.text(this, mb(a.size) + (words.isEmpty() ? "" : ", for " + words) + ".", 14, Ui.SUB);
+        size.setLayoutParams(Ui.margins(this, 3));
+        left.addView(size);
+        if (incompatible(a)) left.addView(notMadeLine());
+        row.addView(left);
+
+        row.addView(downloadButton(a));
         return row;
+    }
+
+    /** The orange verdict, exactly as the driver page words it. */
+    private TextView notMadeLine() {
+        TextView t = Ui.text(this, "● Not made for this phone's " + GpuProbe.name(), 15, Ui.WARN);
+        t.setLayoutParams(Ui.margins(this, 4));
+        return t;
+    }
+
+    /** Made for a different GPU than this phone's: the muted button and the warning line. */
+    private boolean incompatible(GitHubReleases.Asset a) {
+        return DriverMatch.otherGpu(a.gpus, GpuProbe.family());
+    }
+
+    /** Gold when the file is for this GPU (or names none), muted dark when it is not. */
+    private Button downloadButton(GitHubReleases.Asset a) {
+        boolean other = incompatible(a);
+        Button b = new Button(this);
+        b.setText("Download");
+        b.setAllCaps(false);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTextSize(15);
+        b.setTextColor(other ? Ui.TEXT : Ui.BTN_TEXT_DARK);
+        b.setBackground(Ui.pillBackground(this, other ? Ui.MUTED_BG : Ui.GOLD));
+        b.setMinWidth(Ui.dp(this, 104));
+        b.setMinHeight(Ui.dp(this, 48));
+        b.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        p.setMargins(Ui.dp(this, 12), 0, 0, 0);
+        b.setLayoutParams(p);
+        b.setOnClickListener(v -> onAssetTap(a));
+        return b;
     }
 
     private void onAssetTap(GitHubReleases.Asset a) {
@@ -234,8 +320,7 @@ public final class SourceActivity extends Activity {
             toast("That file is larger than 512 MB, so it is no driver package");
             return;
         }
-        String fam = GpuProbe.family();
-        if (DriverMatch.otherGpu(a.gpus, fam)) {
+        if (incompatible(a)) {
             new AlertDialog.Builder(this)
                     .setTitle("Download " + a.name + "?")
                     .setMessage("It is made for " + DriverMatch.words(a.gpus) + ". This phone's GPU is "
@@ -282,9 +367,5 @@ public final class SourceActivity extends Activity {
     private static String mb(long bytes) {
         return bytes >= 1 << 20 ? String.format(Locale.US, "%.1f MB", bytes / 1048576.0)
                 : String.format(Locale.US, "%.0f KB", bytes / 1024.0);
-    }
-
-    private static String day(String date) {
-        return date != null && date.length() >= 10 ? date.substring(0, 10) : "";
     }
 }

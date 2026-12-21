@@ -23,9 +23,19 @@ public final class MainActivity extends Activity {
 
         root.addView(Ui.title(this, "GPU driver", 28));
 
-        gpuView = Ui.text(this, "Your GPU: detecting…", 15, Ui.ACCENT);
-        gpuView.setLayoutParams(Ui.margins(this, 8));
-        root.addView(gpuView);
+        TextView onThisPhone = Ui.title(this, "ON THIS PHONE", 14);
+        onThisPhone.setTextColor(Ui.GOLD);
+        onThisPhone.setLayoutParams(Ui.margins(this, 18));
+        root.addView(onThisPhone);
+
+        LinearLayout gpuCard = new LinearLayout(this);
+        gpuCard.setBackground(Ui.cardBackground(this));
+        int gp = Ui.dp(this, 16);
+        gpuCard.setPadding(gp, Ui.dp(this, 13), gp, Ui.dp(this, 13));
+        gpuCard.setLayoutParams(Ui.margins(this, 10));
+        gpuView = Ui.text(this, "Your GPU: detecting…", 16, Ui.TEXT);
+        gpuCard.addView(gpuView);
+        root.addView(gpuCard);
 
         TextView intro = Ui.text(this,
                 "Download a custom Vulkan driver (Turnip and friends) for this phone's GPU. "
@@ -35,8 +45,8 @@ public final class MainActivity extends Activity {
         root.addView(intro);
 
         TextView label = Ui.title(this, "ADD A DRIVER", 14);
-        label.setTextColor(Ui.ACCENT);
-        label.setLayoutParams(Ui.margins(this, 20));
+        label.setTextColor(Ui.GOLD);
+        label.setLayoutParams(Ui.margins(this, 22));
         root.addView(label);
 
         TextView hint = Ui.text(this, "Pick a source to see its releases:", 14, Ui.SUB);
