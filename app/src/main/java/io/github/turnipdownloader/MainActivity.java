@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Outline;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -12,8 +15,11 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -43,7 +49,6 @@ public final class MainActivity extends Activity {
     private TextView gpuHintView;
     private LinearLayout sourceList;
     private LinearLayout filterBar;
-    private TextView countView;
 
     private List<SavedDrivers.Item> savedItems = new ArrayList<>();
     private final Map<Uri, SavedDrivers.MetaInfo> metaCache = new HashMap<>();
@@ -176,26 +181,66 @@ public final class MainActivity extends Activity {
     }
 
     private void renderSourcesTab() {
-        content.addView(Ui.title(this, getString(R.string.home_title), 25));
-        TextView intro = Ui.text(this, getString(R.string.home_intro), 13.5f, Ui.SUB);
-        intro.setLayoutParams(Ui.margins(this, 5));
-        content.addView(intro);
+        // Header like docs/screenshots/01: app icon + title left, "v"+versionName right
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.mipmap.ic_launcher);
+        icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        icon.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
+        icon.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline out) {
+                out.setRoundRect(0, 0, v.getWidth(), v.getHeight(), Ui.dp(MainActivity.this, 9));
+            }
+        });
+        icon.setClipToOutline(true);
+        header.addView(icon);
+        TextView homeTitle = Ui.title(this, getString(R.string.home_title), 23);
+        LinearLayout.LayoutParams titleLp = Ui.weighted();
+        titleLp.setMargins(Ui.dp(this, 10), 0, 0, 0);
+        homeTitle.setLayoutParams(titleLp);
+        header.addView(homeTitle);
+        TextView version = Ui.text(this, "v" + versionName(), 12.5f, Ui.SUB);
+        version.setTypeface(Typeface.MONOSPACE);
+        header.addView(version);
+        content.addView(header);
 
-        LinearLayout gpuCard = new LinearLayout(this);
-        gpuCard.setOrientation(LinearLayout.VERTICAL);
+        // GPU card with subtle circuit artwork fading in from the right (docs/screenshots/01)
+        FrameLayout gpuCard = new FrameLayout(this);
         gpuCard.setBackground(Ui.cardBackground(this, false, Ui.ACCENT_SOFT, Ui.ACCENT_STROKE));
-        int gp = Ui.dp(this, 16);
-        gpuCard.setPadding(gp, gp, gp, gp);
         gpuCard.setLayoutParams(Ui.margins(this, 14));
+        gpuCard.setClipToOutline(true);
 
-        gpuCard.addView(Ui.sectionLabel(this, getString(R.string.gpu_section)));
-        gpuTitleView = Ui.title(this, getString(R.string.gpu_detecting), 19);
+        ImageView circuit = new ImageView(this);
+        circuit.setImageResource(R.drawable.gpu_circuit);
+        circuit.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        circuit.setLayoutParams(new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        gpuCard.addView(circuit);
+
+        View gradient = new View(this);
+        gradient.setBackground(circuitGradient());
+        gradient.setLayoutParams(new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        gpuCard.addView(gradient);
+
+        LinearLayout gpuBody = new LinearLayout(this);
+        gpuBody.setOrientation(LinearLayout.VERTICAL);
+        int gp = Ui.dp(this, 16);
+        gpuBody.setPadding(gp, gp, gp, gp);
+        gpuBody.setLayoutParams(new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+
+        gpuBody.addView(Ui.sectionLabel(this, getString(R.string.gpu_section)));
+        gpuTitleView = Ui.title(this, getString(R.string.gpu_detecting), 23);
         gpuTitleView.setLayoutParams(Ui.margins(this, 6));
-        gpuCard.addView(gpuTitleView);
+        gpuBody.addView(gpuTitleView);
 
         gpuHintView = Ui.text(this, "", 13, Ui.ACCENT_SUB);
         gpuHintView.setLayoutParams(Ui.margins(this, 2));
-        gpuCard.addView(gpuHintView);
+        gpuBody.addView(gpuHintView);
+        gpuCard.addView(gpuBody);
         content.addView(gpuCard);
 
         EditText search = new EditText(this);
@@ -224,21 +269,6 @@ public final class MainActivity extends Activity {
         filterBar.setPadding(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
         filterBar.setLayoutParams(Ui.margins(this, 10));
         content.addView(filterBar);
-
-        LinearLayout secRow = new LinearLayout(this);
-        secRow.setOrientation(LinearLayout.HORIZONTAL);
-        secRow.setGravity(Gravity.CENTER_VERTICAL);
-        secRow.setLayoutParams(Ui.margins(this, 18));
-        TextView secTitle = Ui.sectionLabel(this, getString(R.string.sources_section));
-        secTitle.setLayoutParams(Ui.weighted());
-        countView = Ui.text(this, "", 12, Ui.SUB);
-        secRow.addView(secTitle);
-        secRow.addView(countView);
-        content.addView(secRow);
-
-        TextView hint = Ui.text(this, getString(R.string.sources_hint), 13, Ui.SUB);
-        hint.setLayoutParams(Ui.margins(this, 4));
-        content.addView(hint);
 
         sourceList = new LinearLayout(this);
         sourceList.setOrientation(LinearLayout.VERTICAL);
@@ -293,15 +323,16 @@ public final class MainActivity extends Activity {
             String repo = s[0];
             String label = s[1];
             String about = Sources.about(this, repo);
+            String tagline = Sources.tagline(this, repo);
             if (!matchesFilter(repo)) continue;
             if (!query.isEmpty()) {
-                String haystack = (label + " " + repo + " " + (about == null ? "" : about)).toLowerCase(Locale.ROOT);
+                String haystack = (label + " " + repo + " " + (about == null ? "" : about) + " " + tagline).toLowerCase(Locale.ROOT);
                 if (!haystack.contains(query)) continue;
             }
             shown++;
-            sourceList.addView(Ui.sourceRow(this, label, about == null ? "" : about, "github.com/" + repo, v -> openSource(s)));
+            int tagColor = Sources.matchesGpu(repo) ? Ui.ACCENT : Ui.SUB;
+            sourceList.addView(Ui.sourceRow(this, label, about == null ? "" : about, tagline, tagColor, v -> openSource(s)));
         }
-        if (countView != null) countView.setText(shown + " / " + Sources.REPOS.length);
         if (shown == 0) {
             TextView empty = Ui.text(this, getString(R.string.search_empty), 13.5f, Ui.SUB);
             empty.setPadding(Ui.dp(this, 8), Ui.dp(this, 18), Ui.dp(this, 8), Ui.dp(this, 18));
@@ -377,15 +408,18 @@ public final class MainActivity extends Activity {
             card.addView(sub);
 
             SavedDrivers.MetaInfo info = metaCache.get(item.uri);
-            if (info != null) {
-                TextView status = Ui.text(this,
-                        info.valid ? getString(R.string.meta_verified) : getString(R.string.meta_invalid),
-                        12, info.valid ? Ui.ACCENT : Ui.WARN);
-                status.setLayoutParams(Ui.margins(this, 6));
-                card.addView(status);
-            }
 
             if (expanded) {
+                // Verified line sits right above the meta.json box (docs/screenshots/03)
+                if (info != null) {
+                    TextView status = Ui.text(this,
+                            info.valid ? "\u2713 " + getString(R.string.meta_verified) : getString(R.string.meta_invalid),
+                            12.5f, info.valid ? Ui.ACCENT : Ui.WARN);
+                    status.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+                    status.setLayoutParams(Ui.margins(this, 8));
+                    card.addView(status);
+                }
+
                 LinearLayout box = new LinearLayout(this);
                 box.setOrientation(LinearLayout.VERTICAL);
                 box.setBackground(Ui.badgeBackground(this, Ui.SURFACE_ALT, Ui.STROKE));
@@ -397,14 +431,21 @@ public final class MainActivity extends Activity {
                     box.addView(Ui.text(this, getString(R.string.meta_reading), 12, Ui.SUB));
                     inspectAsync(item.uri);
                 } else {
-                    String details = "libraryName: " + (info.libraryName.isEmpty() ? "-" : info.libraryName)
-                            + "\ndriverVersion: " + (info.driverVersion.isEmpty() ? "-" : info.driverVersion)
-                            + (info.author.isEmpty() ? "" : "\nauthor: " + info.author);
-                    TextView tv = Ui.text(this, details, 12, Ui.TEXT);
-                    tv.setTypeface(Typeface.MONOSPACE);
-                    box.addView(tv);
+                    TextView boxTitle = Ui.text(this, "meta.json", 12, Ui.ACCENT);
+                    boxTitle.setTypeface(Typeface.MONOSPACE);
+                    box.addView(boxTitle);
+                    box.addView(metaRow("libraryName:", info.libraryName.isEmpty() ? "-" : info.libraryName, Ui.TEXT, Ui.TEXT));
+                    box.addView(metaRow("driverVersion:", info.driverVersion.isEmpty() ? "-" : info.driverVersion, Ui.TEXT, Ui.TEXT));
+                    if (!info.author.isEmpty()) {
+                        box.addView(metaRow("author:", info.author, Ui.SUB, Ui.TEXT));
+                    }
+                    box.addView(metaRow("sha256:", shaShort(info.sha256), Ui.SUB, Ui.SUB));
                 }
                 card.addView(box);
+
+                TextView ready = Ui.text(this, getString(R.string.downloads_ready), 12, Ui.SUB);
+                ready.setLayoutParams(Ui.margins(this, 10));
+                card.addView(ready);
 
                 Button del = Ui.actionButton(this, getString(R.string.action_delete), false, v -> confirmDelete(item));
                 del.setTextColor(Ui.WARN);
@@ -424,6 +465,51 @@ public final class MainActivity extends Activity {
             });
             content.addView(card);
         }
+    }
+
+    /** One aligned monospace row inside the meta.json box (docs/screenshots/03). */
+    private LinearLayout metaRow(String key, String value, int keyColor, int valueColor) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setLayoutParams(Ui.margins(this, 6));
+
+        TextView k = Ui.text(this, key, 12, keyColor);
+        k.setTypeface(Typeface.MONOSPACE);
+        LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 112), LinearLayout.LayoutParams.WRAP_CONTENT);
+        k.setLayoutParams(klp);
+        row.addView(k);
+
+        TextView v = Ui.text(this, value, 12, valueColor);
+        v.setTypeface(Typeface.MONOSPACE);
+        v.setSingleLine(true);
+        v.setEllipsize(TextUtils.TruncateAt.END);
+        v.setLayoutParams(Ui.weighted());
+        row.addView(v);
+        return row;
+    }
+
+    private static String shaShort(String sha) {
+        if (sha == null || sha.isEmpty()) return "-";
+        return sha.length() > 16 ? sha.substring(0, 16) + "\u2026" : sha;
+    }
+
+    private String versionName() {
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return v == null ? "" : v;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "";
+        }
+    }
+
+    /** Dark-to-transparent wash over the GPU card circuits, opaque on the left where the text sits. */
+    private GradientDrawable circuitGradient() {
+        int rgb = Ui.ACCENT_SOFT & 0x00FFFFFF;
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[] {(200 << 24) | rgb, (110 << 24) | rgb, rgb & 0x00000000});
+        return g;
     }
 
     private void refreshDownloads() {

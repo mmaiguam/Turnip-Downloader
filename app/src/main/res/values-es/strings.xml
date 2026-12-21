@@ -5,7 +5,7 @@
     <string name="nav_downloads">Descargas</string>
     <string name="nav_settings">Ajustes</string>
     <string name="home_title">Drivers Vulkan</string>
-    <string name="gpu_section">Tu dispositivo</string>
+    <string name="gpu_section">GPU detectada en este teléfono</string>
     <string name="gpu_detecting">Detectando GPU…</string>
     <string name="gpu_unknown">GPU no reportada por OpenGL ES</string>
     <string name="gpu_match_hint">Busca paquetes %1$s</string>
@@ -20,6 +20,7 @@
     <string name="filter_panvk">PanVK</string>
     <string name="action_back">Fuentes</string>
     <string name="action_download">Descargar</string>
+    <string name="action_get">Bajar</string>
     <string name="action_notes">Notas</string>
     <string name="action_retry">Reintentar</string>
     <string name="action_delete">Borrar</string>
@@ -37,9 +38,10 @@
     <string name="downloads_title">Descargas</string>
     <string name="downloads_empty_title">Carpeta vacía</string>
     <string name="downloads_empty_body">Los paquetes .zip que descargues aparecerán aquí con su verificación de meta.json.</string>
-    <string name="meta_verified">meta.json verificado</string>
+    <string name="meta_verified">Verificado con ZipCheck (meta.json válido)</string>
     <string name="meta_invalid">meta.json no encontrado o inválido</string>
     <string name="meta_reading">Leyendo meta.json…</string>
+    <string name="downloads_ready">Listo para el selector de drivers de tu emulador.</string>
     <string name="delete_title">¿Borrar %1$s?</string>
     <string name="delete_body">El archivo se eliminará permanentemente de Download/TurnipDownloader/.</string>
     <string name="deleted_ok">Archivo eliminado</string>
@@ -56,7 +58,7 @@
     <string name="settings_cache">Caché de releases</string>
     <string name="cache_cleared">Caché limpiada</string>
     <string name="settings_about">Origen y licencia</string>
-    <string name="settings_about_body">Turnip Downloader v0.4.2 · Java 17 puro sin código nativo ni AndroidX. Extraído de Peanuts Native bajo licencia GPL-3.0-or-later. Solo enlaza y verifica archivos .zip públicos.</string>
+    <string name="settings_about_body">Turnip Downloader v0.5.0 · Java 17 puro sin código nativo ni AndroidX. Extraído de Peanuts Native bajo licencia GPL-3.0-or-later. Solo enlaza y verifica archivos .zip públicos.</string>
     <string name="footer_disclaimer">Cada archivo pertenece a su repositorio de origen y conserva su propia licencia. Esta app no empaqueta ni carga drivers.</string>
 
     <plurals name="files_count">

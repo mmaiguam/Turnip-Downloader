@@ -126,7 +126,8 @@ public final class SourceActivity extends Activity {
         root.addView(back);
 
         root.addView(Ui.title(this, label, 23));
-        TextView addr = Ui.text(this, "github.com/" + repo, 12.5f, Ui.SUB);
+        TextView addr = Ui.text(this, repo + " · 10 min", 12.5f, Ui.SUB);
+        addr.setTypeface(Typeface.MONOSPACE);
         addr.setLayoutParams(Ui.margins(this, 2));
         root.addView(addr);
 
@@ -311,7 +312,7 @@ public final class SourceActivity extends Activity {
     }
 
     private Button downloadButton(GitHubReleases.Asset a) {
-        Button b = Ui.actionButton(this, getString(R.string.action_download), !incompatible(a), v -> onAssetTap(a));
+        Button b = Ui.actionButton(this, getString(R.string.action_get), !incompatible(a), v -> onAssetTap(a));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         p.setMargins(Ui.dp(this, 8), 0, 0, 0);

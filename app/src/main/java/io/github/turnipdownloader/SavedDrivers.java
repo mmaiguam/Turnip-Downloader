@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -44,12 +45,14 @@ final class SavedDrivers {
         final String libraryName;
         final String driverVersion;
         final String author;
+        final String sha256;
 
-        MetaInfo(boolean valid, String libraryName, String driverVersion, String author) {
+        MetaInfo(boolean valid, String libraryName, String driverVersion, String author, String sha256) {
             this.valid = valid;
             this.libraryName = libraryName;
             this.driverVersion = driverVersion;
             this.author = author;
+            this.sha256 = sha256;
         }
     }
 
@@ -85,8 +88,9 @@ final class SavedDrivers {
     }
 
     static MetaInfo inspectMeta(Context c, Uri uri) {
+        String sha = sha256Hex(c, uri);
         try (InputStream is = c.getContentResolver().openInputStream(uri)) {
-            if (is == null) return new MetaInfo(false, "", "", "");
+            if (is == null) return new MetaInfo(false, "", "", "", sha);
             try (ZipInputStream z = new ZipInputStream(is)) {
                 ZipEntry e;
                 byte[] buf = new byte[8192];
@@ -98,7 +102,7 @@ final class SavedDrivers {
                         int k;
                         while ((k = z.read(buf)) > 0) {
                             if (o.size() + k > ZipCheck.MAX_META) {
-                                return new MetaInfo(false, "", "", "");
+                                return new MetaInfo(false, "", "", "", sha);
                             }
                             o.write(buf, 0, k);
                         }
@@ -106,14 +110,30 @@ final class SavedDrivers {
                         String lib = j.optString("libraryName", "");
                         String ver = j.optString("driverVersion", "");
                         String author = j.optString("author", "");
-                        return new MetaInfo(!lib.isEmpty(), lib, ver, author);
+                        return new MetaInfo(!lib.isEmpty(), lib, ver, author, sha);
                     }
                 }
             }
         } catch (Exception ignored) {
-            return new MetaInfo(false, "", "", "");
+            return new MetaInfo(false, "", "", "", sha);
         }
-        return new MetaInfo(false, "", "", "");
+        return new MetaInfo(false, "", "", "", sha);
+    }
+
+    /** Lowercase hex SHA-256 of the whole zip file, or "" when it cannot be read. Runs off the UI thread. */
+    static String sha256Hex(Context c, Uri uri) {
+        try (InputStream is = c.getContentResolver().openInputStream(uri)) {
+            if (is == null) return "";
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[8192];
+            int k;
+            while ((k = is.read(buf)) > 0) md.update(buf, 0, k);
+            StringBuilder sb = new StringBuilder(64);
+            for (byte b : md.digest()) sb.append(String.format(Locale.US, "%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     static boolean delete(Context c, Uri uri) {
