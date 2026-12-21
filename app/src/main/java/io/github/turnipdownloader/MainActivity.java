@@ -209,7 +209,10 @@ public final class MainActivity extends Activity {
         int gpuStroke = lightTheme ? 0xFFC2DEC9 : classicTheme ? Ui.ACCENT_STROKE : 0xFF1E3B2A;
         FrameLayout gpuCard = new FrameLayout(this);
         gpuCard.setBackground(Ui.cardBackground(this, false, gpuFill, gpuStroke));
-        gpuCard.setLayoutParams(Ui.margins(this, 14));
+        LinearLayout.LayoutParams gpuLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 114));
+        gpuLp.setMargins(0, Ui.dp(this, 14), 0, 0);
+        gpuCard.setLayoutParams(gpuLp);
         gpuCard.setClipToOutline(true);
 
         ImageView circuit = new ImageView(this);
@@ -228,10 +231,10 @@ public final class MainActivity extends Activity {
 
         LinearLayout gpuBody = new LinearLayout(this);
         gpuBody.setOrientation(LinearLayout.VERTICAL);
-        int gp = Ui.dp(this, 16);
-        gpuBody.setPadding(gp, gp, gp, gp);
-        gpuBody.setLayoutParams(new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        FrameLayout.LayoutParams bodyLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL);
+        gpuBody.setLayoutParams(bodyLp);
+        gpuBody.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
 
         gpuBody.addView(Ui.sectionLabel(this, getString(R.string.gpu_section)));
         gpuTitleView = Ui.title(this, getString(R.string.gpu_detecting), 23);
