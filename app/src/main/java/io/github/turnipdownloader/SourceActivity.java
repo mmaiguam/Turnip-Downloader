@@ -2,6 +2,7 @@ package io.github.turnipdownloader;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
@@ -50,8 +51,15 @@ public final class SourceActivity extends Activity {
     };
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(Prefs.wrapLocale(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Ui.applyTheme(this);
+
         repo = getIntent().getStringExtra(EXTRA_REPO);
         label = getIntent().getStringExtra(EXTRA_LABEL);
         if (repo == null) repo = "";

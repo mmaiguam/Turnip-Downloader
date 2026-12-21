@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Turnip Downloader</string>
+    <string name="nav_sources">Fuentes</string>
+    <string name="nav_downloads">Descargas</string>
+    <string name="nav_settings">Ajustes</string>
     <string name="home_title">Drivers Vulkan</string>
     <string name="gpu_section">Tu dispositivo</string>
     <string name="gpu_detecting">Detectando GPU…</string>
@@ -19,6 +22,8 @@
     <string name="action_download">Descargar</string>
     <string name="action_notes">Notas</string>
     <string name="action_retry">Reintentar</string>
+    <string name="action_delete">Borrar</string>
+    <string name="action_clear_cache">Limpiar caché</string>
     <string name="loading_releases">Cargando releases…</string>
     <string name="downloading_progress">Descargando… %1$s</string>
     <string name="compatible_label">Compatible con %1$s</string>
@@ -29,5 +34,29 @@
     <string name="download_saved">Guardado en Download/TurnipDownloader/%1$s</string>
     <string name="download_failed">Error al descargar: %1$s</string>
     <string name="empty_releases">Esta fuente no contiene archivos .zip de drivers en sus releases.</string>
+    <string name="downloads_title">Descargas</string>
+    <string name="downloads_empty_title">Carpeta vacía</string>
+    <string name="downloads_empty_body">Los paquetes .zip que descargues aparecerán aquí con su verificación de meta.json.</string>
+    <string name="meta_verified">meta.json verificado</string>
+    <string name="meta_invalid">meta.json no encontrado o inválido</string>
+    <string name="meta_reading">Leyendo meta.json…</string>
+    <string name="delete_title">¿Borrar %1$s?</string>
+    <string name="delete_body">El archivo se eliminará permanentemente de Download/TurnipDownloader/.</string>
+    <string name="deleted_ok">Archivo eliminado</string>
+    <string name="deleted_fail">No se pudo eliminar el archivo</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_theme">Apariencia</string>
+    <string name="settings_theme_hint">Elige el tema visual de la aplicación.</string>
+    <string name="theme_emerald">OLED</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_classic">Clásico</string>
+    <string name="settings_lang">Idioma</string>
+    <string name="settings_lang_hint">Sigue el idioma del sistema o elige uno fijo.</string>
+    <string name="lang_system">Sistema</string>
+    <string name="settings_cache">Caché de releases</string>
+    <string name="settings_cache_status">%1$d fuentes en memoria · TTL 10 min</string>
+    <string name="cache_cleared">Caché limpiada</string>
+    <string name="settings_about">Origen y licencia</string>
+    <string name="settings_about_body">Turnip Downloader v0.4.0 · Java 17 puro sin código nativo ni AndroidX. Extraído de Peanuts Native bajo licencia GPL-3.0-or-later. Solo enlaza y verifica archivos .zip públicos.</string>
     <string name="footer_disclaimer">Cada archivo pertenece a su repositorio de origen y conserva su propia licencia. Esta app no empaqueta ni carga drivers.</string>
 </resources>
