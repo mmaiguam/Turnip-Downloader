@@ -107,11 +107,13 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           cd app/build/outputs/apk/release
-          sha256sum app-release.apk > app-release.apk.sha256
+          ASSET="turnip-downloader-${TAG}.apk"
+          cp app-release.apk "$ASSET"
+          sha256sum "$ASSET" > "${ASSET}.sha256"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" app-release.apk app-release.apk.sha256 --clobber
+            gh release upload "$TAG" "$ASSET" "${ASSET}.sha256" --clobber
           else
-            gh release create "$TAG" app-release.apk app-release.apk.sha256 \
+            gh release create "$TAG" "$ASSET" "${ASSET}.sha256" \
               --title "$TAG" --generate-notes
           fi
 
