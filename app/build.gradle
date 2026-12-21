@@ -10,8 +10,8 @@ android {
         applicationId 'io.github.turnipdownloader'
         minSdk 29
         targetSdk 35
-        versionCode 8
-        versionName '0.5.1'
+        versionCode 9
+        versionName '0.5.2'
     }
 
     // Release signing only when the CI secrets provide a keystore (see .github/workflows/build.yml).
