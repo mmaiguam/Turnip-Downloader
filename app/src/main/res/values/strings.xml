@@ -54,9 +54,17 @@
     <string name="settings_lang_hint">Follow your system language or lock one.</string>
     <string name="lang_system">System</string>
     <string name="settings_cache">Release cache</string>
-    <string name="settings_cache_status">%1$d sources in memory · 10 min TTL</string>
     <string name="cache_cleared">Cache cleared</string>
     <string name="settings_about">Origin &amp; license</string>
-    <string name="settings_about_body">Turnip Downloader v0.4.0 · Pure Java 17, no native code or AndroidX. Extracted from Peanuts Native under GPL-3.0-or-later. Links and validates public .zip releases only.</string>
+    <string name="settings_about_body">Turnip Downloader v0.4.1 · Pure Java 17, no native code or AndroidX. Extracted from Peanuts Native under GPL-3.0-or-later. Links and validates public .zip releases only.</string>
     <string name="footer_disclaimer">Every archive is published by its upstream repository under its own license. This app never bundles or loads drivers.</string>
+
+    <plurals name="files_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="cache_sources_count">
+        <item quantity="one">%1$d source in memory · 10 min TTL</item>
+        <item quantity="other">%1$d sources in memory · 10 min TTL</item>
+    </plurals>
 </resources>
