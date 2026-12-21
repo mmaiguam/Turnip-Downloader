@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
@@ -68,9 +69,8 @@ public final class MainActivity extends Activity {
 
         scroll = new ScrollView(this);
         scroll.setBackgroundColor(Ui.BG);
-        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
-        scroll.setLayoutParams(scrollLp);
+        scroll.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -79,7 +79,6 @@ public final class MainActivity extends Activity {
         scroll.addView(content);
         shell.addView(scroll);
 
-        // Top hairline divider above bottom navigation
         View divider = new View(this);
         divider.setBackgroundColor(Ui.STROKE);
         divider.setLayoutParams(new LinearLayout.LayoutParams(
@@ -176,7 +175,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /* ================= SOURCES TAB ================= */
     private void renderSourcesTab() {
         content.addView(Ui.title(this, getString(R.string.home_title), 25));
         TextView intro = Ui.text(this, getString(R.string.home_intro), 13.5f, Ui.SUB);
@@ -294,7 +292,7 @@ public final class MainActivity extends Activity {
         for (String[] s : Sources.REPOS) {
             String repo = s[0];
             String label = s[1];
-            String about = Sources.ABOUT.get(repo);
+            String about = Sources.about(this, repo);
             if (!matchesFilter(repo)) continue;
             if (!query.isEmpty()) {
                 String haystack = (label + " " + repo + " " + (about == null ? "" : about)).toLowerCase(Locale.ROOT);
@@ -336,7 +334,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /* ================= DOWNLOADS TAB ================= */
     private void renderDownloadsTab() {
         content.addView(Ui.title(this, getString(R.string.downloads_title), 25));
         TextView path = Ui.text(this, "Download/TurnipDownloader/", 12.5f, Ui.SUB);
@@ -368,13 +365,15 @@ public final class MainActivity extends Activity {
             card.setPadding(px, py, px, py);
             card.setLayoutParams(Ui.margins(this, 12));
 
-            TextView name = Ui.title(this, item.name, 14.5f);
+            TextView name = Ui.title(this, item.name, 12.5f);
             name.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            name.setSingleLine(!expanded);
+            if (!expanded) name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
             card.addView(name);
 
             String metaLine = mb(item.size) + " · " + SavedDrivers.formatDate(item.dateModifiedSec);
             TextView sub = Ui.text(this, metaLine, 12.5f, Ui.SUB);
-            sub.setLayoutParams(Ui.margins(this, 3));
+            sub.setLayoutParams(Ui.margins(this, 4));
             card.addView(sub);
 
             SavedDrivers.MetaInfo info = metaCache.get(item.uri);
@@ -472,11 +471,9 @@ public final class MainActivity extends Activity {
                 .show();
     }
 
-    /* ================= SETTINGS TAB ================= */
     private void renderSettingsTab() {
         content.addView(Ui.title(this, getString(R.string.settings_title), 25));
 
-        // Appearance card
         LinearLayout themeCard = settingsCard(getString(R.string.settings_theme), getString(R.string.settings_theme_hint));
         themeCard.addView(segmentedRow(
                 new String[][] {
@@ -491,7 +488,6 @@ public final class MainActivity extends Activity {
                 }));
         content.addView(themeCard);
 
-        // Language card
         LinearLayout langCard = settingsCard(getString(R.string.settings_lang), getString(R.string.settings_lang_hint));
         langCard.addView(segmentedRow(
                 new String[][] {
@@ -506,10 +502,9 @@ public final class MainActivity extends Activity {
                 }));
         content.addView(langCard);
 
-        // Cache card
-        LinearLayout cacheCard = settingsCard(
-                getString(R.string.settings_cache),
-                getString(R.string.settings_cache_status, GitHubReleases.cacheCount()));
+        int count = GitHubReleases.cacheCount();
+        String cacheLine = getResources().getQuantityString(R.plurals.cache_sources_count, count, count);
+        LinearLayout cacheCard = settingsCard(getString(R.string.settings_cache), cacheLine);
         Button clearBtn = Ui.actionButton(this, getString(R.string.action_clear_cache), false, v -> {
             GitHubReleases.clearCache();
             Toast.makeText(this, getString(R.string.cache_cleared), Toast.LENGTH_SHORT).show();
@@ -522,7 +517,6 @@ public final class MainActivity extends Activity {
         cacheCard.addView(clearBtn);
         content.addView(cacheCard);
 
-        // About & License card
         LinearLayout aboutCard = settingsCard(
                 getString(R.string.settings_about),
                 getString(R.string.settings_about_body));
