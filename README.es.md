@@ -1,10 +1,12 @@
-[English](README.md) · **Español**
-
 <p align="center">
   <img src="docs/screenshots/es/banner-readme.png" alt="Turnip Downloader — Drivers Vulkan para Android" width="100%" />
 </p>
 
 <h1 align="center">Turnip Downloader</h1>
+
+<p align="center">
+  <a href="README.md">English</a> · <strong>Español</strong>
+</p>
 
 <p align="center">
   <strong>Descarga y valida drivers GPU Vulkan (Turnip, Qualcomm y PanVK) directamente desde GitHub.</strong><br/>
@@ -62,7 +64,7 @@
 
 1. Descarga el último APK firmado desde la sección de [Releases](https://github.com/mmaiguam/Turnip-Downloader/releases/latest).
 2. Abre la app (Android 10 / API 29 o superior) y comprueba la GPU detectada en la parte superior.
-3. Elige una fuente, revisa las notas de la release y pulsa **Descargar** en el `.zip` compatible.
+3. Elige una fuente, revisa las notas de la release y pulsa **Bajar** en el `.zip` compatible.
 4. Encontrarás el archivo verificado en `Download/TurnipDownloader/`, listo para seleccionarlo en tu emulador (Eden u otros compatibles con paquetes `adpkg`).
 
 ---

@@ -1,10 +1,12 @@
-**English** · [Español](README.es.md)
-
 <p align="center">
   <img src="docs/screenshots/en/banner-readme.png" alt="Turnip Downloader — Vulkan GPU Drivers for Android" width="100%" />
 </p>
 
 <h1 align="center">Turnip Downloader</h1>
+
+<p align="center">
+  <strong>English</strong> · <a href="README.es.md">Español</a>
+</p>
 
 <p align="center">
   <strong>Download and validate Vulkan GPU drivers (Turnip, Qualcomm & PanVK) straight from GitHub.</strong><br/>
@@ -32,7 +34,7 @@
 
 ---
 
-## Highlights
+## What Makes Turnip Downloader Different
 
 - **Automatic GPU matching:** reads your OpenGL ES renderer name and flags whether each archive targets **Adreno 6xx / 7xx / 8xx** or **Mali / Immortalis**.
 - **Pre-publish ZIP validation:** `ZipCheck` confirms every download is a readable archive containing `meta.json` and the referenced `libraryName` before moving it to `Download/TurnipDownloader/`.
@@ -44,7 +46,26 @@
 
 ## Built-in Sources (9 Public Repositories)
 
-MrPurple666/purple-turnip · K11MCH1/AdrenoToolsDrivers · whitebelyash/freedreno_turnip-CI · Weab-chan/freedreno_turnip-CI · crueter/GameHub-8Elite-Drivers · StevenMXZ/Adreno-Tools-Drivers · Balemuni/Balemunis-Aurora · JimVulkan/mali-panvk · faux123/panvk-faux123-driver-rp4pro
+| Source | Type | GPUs | Notes |
+| :--- | :--- | :--- | :--- |
+| [Mr. Purple Turnip](https://github.com/MrPurple666/purple-turnip) | Turnip | Adreno 6xx / 7xx / 8xx | Unified Mesa Turnip build with good overall balance. |
+| [KIMCHI Turnip](https://github.com/K11MCH1/AdrenoToolsDrivers) | Turnip + Qualcomm | Adreno 6xx / 7xx / 8xx | Broad catalog of Turnip releases and extracted proprietary drivers. |
+| [whitebelyash Turnip CI](https://github.com/whitebelyash/freedreno_turnip-CI) | Turnip CI | Adreno 8xx | Experimental test builds (may be unstable). |
+| [Weab-chan Freedreno CI](https://github.com/Weab-chan/freedreno_turnip-CI) | Turnip CI | Adreno 6xx / 7xx / 8xx | Biweekly Mesa builds with variants for specific devices. |
+| [GameHub Adreno 8xx](https://github.com/crueter/GameHub-8Elite-Drivers) | Qualcomm | Adreno 8xx | Official GameHub packages for Snapdragon 8 Elite. |
+| [StevenMXZ](https://github.com/StevenMXZ/Adreno-Tools-Drivers) | Turnip + Qualcomm | Adreno 7xx / 8xx | Recent builds focused mostly on Adreno 8xx. |
+| [Balemuni Turnip](https://github.com/Balemuni/Balemunis-Aurora) | Turnip | Adreno 6xx / 7xx / 8xx | Includes a tuned edition for Snapdragon 8 Gen 2. |
+| [PanVK for Mali](https://github.com/JimVulkan/mali-panvk) | PanVK | Mali / Immortalis | Mesa PanVK builds for GPUs with the Arm `kbase` kernel driver. |
+| [PanVK faux123](https://github.com/faux123/panvk-faux123-driver-rp4pro) | PanVK | Mali / Immortalis | Mali-G57/G77/G610/G710 support and Immortalis-G925 fixes (v1.1.4+). |
+
+---
+
+## Quick Install
+
+1. Download the latest signed APK from the [Releases](https://github.com/mmaiguam/Turnip-Downloader/releases/latest) section.
+2. Open the app (Android 10 / API 29 or higher) and check the detected GPU at the top.
+3. Choose a source, read the release notes, and tap **Get** on the compatible `.zip`.
+4. You'll find the verified file in `Download/TurnipDownloader/`, ready to select in your emulator (Eden or others supporting `adpkg` packages).
 
 ---
 
@@ -57,8 +78,16 @@ Requires **JDK 17** and **Android SDK 36**.
 # Output: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-See `.github/workflows/build.yml` for automated JVM tests and signed release builds.
+The GitHub Actions workflow (`.github/workflows/build.yml`) automatically runs the JVM tests and builds the APKs on every push or `vX.Y.Z` tag.
+
+### CI Release Signing (Optional)
+
+Define the `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` secrets. Without them, the tag publishes the unsigned APK as an artifact.
+
+---
 
 ## Origin & License
 
 Extracted from [Peanuts Native](https://github.com/igawa6/peanuts-native) (base commit `f96bf82a`). Licensed under **GPL-3.0-or-later** — see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+
+> **Notice:** Some external repositories redistribute proprietary Qualcomm drivers extracted from other devices. The app only links their public releases; use and licensing of each binary depend on its source repository.
