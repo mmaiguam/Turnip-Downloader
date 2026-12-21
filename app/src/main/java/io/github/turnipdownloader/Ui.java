@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -202,6 +203,10 @@ final class Ui {
     }
 
     static LinearLayout sourceRow(Context c, String title, String subtitle, String meta, View.OnClickListener l) {
+        return sourceRow(c, title, subtitle, meta, ACCENT, l);
+    }
+
+    static LinearLayout sourceRow(Context c, String title, String subtitle, String meta, int metaColor, View.OnClickListener l) {
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -216,11 +221,13 @@ final class Ui {
 
         if (subtitle != null && !subtitle.isEmpty()) {
             TextView sub = text(c, subtitle, 13.5f, SUB);
+            sub.setSingleLine(true);
+            sub.setEllipsize(TextUtils.TruncateAt.END);
             sub.setLayoutParams(margins(c, 4));
             left.addView(sub);
         }
         if (meta != null && !meta.isEmpty()) {
-            TextView m = text(c, meta, 12, ACCENT);
+            TextView m = text(c, meta, 12, metaColor);
             m.setLayoutParams(margins(c, 6));
             left.addView(m);
         }
